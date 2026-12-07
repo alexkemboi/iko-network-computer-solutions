@@ -1,3 +1,7 @@
-# https://www.robotstxt.org/robotstxt.html
+# IKONEX Systems — https://ikonexsystems.com
 User-agent: *
-Disallow:
+Allow: /
+# API endpoints (payments, contact form, client portal data) are not pages
+Disallow: /api/
+
+Sitemap: https://ikonexsystems.com/sitemap.xml

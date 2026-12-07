@@ -77,7 +77,7 @@ const fieldError = (f, raw, { hasFallback }) => {
   if (f.pattern && !new RegExp(f.pattern).test(v)) {
     if (/shortcode/i.test(f.name)) return "Short codes are 5–7 digits.";
     if (f.name === "partyB") return "Digits only.";
-    if (f.name === "senderId") return "Letters, numbers and spaces only (max 11).";
+    if (f.name === "senderId") return "Up to 11 characters: letters, numbers, spaces and - _ . &";
     return "Invalid format.";
   }
   return null;

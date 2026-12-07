@@ -52,7 +52,7 @@ const Portfolio = () => {
           ))}
         </div>
       </div>
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         .portfolio-list { display:grid;gap:32px; }
         .portfolio-project { display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0;padding:0;overflow:hidden; }
         .portfolio-project:nth-child(even) .portfolio-project__media { order:2; }
@@ -77,7 +77,7 @@ const Portfolio = () => {
         .portfolio-project__actions { display:flex;flex-wrap:wrap;gap:10px;margin-top:auto; }
         .portfolio-project__actions .ix-btn { min-height:40px;font-size:.86rem;font-weight:700; }
         @media(max-width:860px) { .portfolio-project{grid-template-columns:1fr;} .portfolio-project:nth-child(even) .portfolio-project__media{order:0;} .portfolio-project__media,.portfolio-project:nth-child(even) .portfolio-project__media{padding:16px;border:0;border-bottom:1px solid var(--border);} }
-      `}</style>
+      ` }} />
     </section>
   );
 };

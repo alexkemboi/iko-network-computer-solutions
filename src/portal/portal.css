@@ -535,6 +535,62 @@
   text-decoration: none;
 }
 
+/* Row / panel action menu (⋮) — fixed so table scroll wrappers don't clip it */
+.px-actions {
+  display: inline-flex;
+}
+
+.px-actions__menu {
+  position: fixed;
+  z-index: 10020; /* above the drawer (10000), below modals (10050) */
+  min-width: 220px;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--menu-bg);
+  box-shadow: var(--shadow-lg);
+  display: grid;
+  animation: px-pop 0.18s var(--ease);
+}
+
+.px-actions__menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.px-actions__menu button svg {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.px-actions__menu button:hover:not(:disabled),
+.px-actions__menu button:focus-visible {
+  background: var(--surface-strong);
+  color: var(--heading);
+  outline: none;
+}
+
+.px-actions__menu button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.px-actions__menu button.is-danger,
+.px-actions__menu button.is-danger svg {
+  color: var(--px-bad);
+}
+
 .px-content {
   width: 100%;
   max-width: 1320px;

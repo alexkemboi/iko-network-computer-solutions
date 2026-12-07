@@ -134,7 +134,7 @@ const Cyber = () => {
 
       <OnlineServices/>
 
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         .cyber-section {
           background: var(--bg-alt);
         }
@@ -200,7 +200,7 @@ const Cyber = () => {
           font-size: 1.6rem;
         }
 
-      `}</style>
+      ` }} />
     </>
   );
 };

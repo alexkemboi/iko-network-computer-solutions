@@ -19,7 +19,7 @@ import {
   FaVoteYea,
   FaPlug,
 } from "react-icons/fa";
-import logo from "../images/logo.png";
+import logo from "../images/logo.webp";
 import ThemeToggle from "../components/Navbar/ThemeToggle";
 import { useAuth, ROLE_LABEL } from "./AuthContext";
 

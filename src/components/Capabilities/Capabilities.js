@@ -26,7 +26,7 @@ function Capabilities() {
           </a>)}
         </div>
       </div>
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         .home-capabilities { padding-top:clamp(58px,8vw,96px); }
         .home-capabilities__header { max-width:850px;text-align:center;margin:0 auto 38px; }
         .home-capabilities__header .ix-lead strong { color:var(--heading);font-weight:700; }
@@ -40,7 +40,7 @@ function Capabilities() {
         .home-capability__link { display:inline-flex;align-items:center;gap:8px;color:var(--brand-text);font-size:.88rem;font-weight:700; }
         @media(max-width:760px) { .home-capabilities__grid{grid-template-columns:repeat(2,minmax(0,1fr));} .home-capability,.home-capability:nth-child(4){grid-column:auto;} }
         @media(max-width:520px) { .home-capabilities__grid{grid-template-columns:1fr;} }
-      `}</style>
+      ` }} />
     </section>
   );
 }

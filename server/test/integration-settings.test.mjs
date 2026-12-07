@@ -83,6 +83,8 @@ describe("validation", () => {
     assert.match(validateField(field("mpesa", "callbackUrl"), "http://example.com/cb"), /https/);
     assert.match(validateField(field("mpesa", "shortcode"), "12ab"), /5–7 digits/);
     assert.match(validateField(field("sms", "senderId"), "WAY-TOO-LONG-ID"), /at most 11/);
+    assert.equal(validateField(field("sms", "senderId"), "IKO-NET_SYS"), null);
+    assert.match(validateField(field("sms", "senderId"), "IKONEX@KE"), /letters, numbers/);
     assert.match(validateField(field("mpesa", "environment"), "staging"), /listed options/);
     assert.match(validateField(field("email", "username"), "a\r\nb"), /single line/);
   });

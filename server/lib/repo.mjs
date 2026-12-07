@@ -357,6 +357,16 @@ export const makeRepo = (db) => {
       }
       return row.Id;
     },
+    /** Put a campaign's failed messages back in the queue (skipping numbers that can never receive). Returns how many. */
+    async requeueFailedSms(campaignId) {
+      const where = `CampaignId=@id AND Status IN ('failed','Failed','Rejected','InsufficientBalance','AbsentSubscriber')`;
+      const n = num(one(await q(`SELECT COUNT(*) AS n FROM SmsMessages WHERE ${where}`, { id: campaignId }))?.n);
+      if (!n) return 0;
+      await q(`UPDATE SmsMessages SET Status='queued', Error=NULL, UpdatedAt=${d.now} WHERE ${where}`, { id: campaignId });
+      await q("UPDATE SmsCampaigns SET Status='sending' WHERE Id=@id", { id: campaignId });
+      await repo.refreshCampaign(campaignId);
+      return n;
+    },
     async queuedSms(campaignId) {
       return (await q("SELECT Id, Phone FROM SmsMessages WHERE CampaignId=@id AND Status='queued'", { id: campaignId })).map(clean);
     },

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   FaMapMarkerAlt,
@@ -26,9 +26,14 @@ import { cyberServices } from "../Cyber/Cyber";
 import { onlineServices } from "../OnlineServices/OnlineServices";
 import { trainings } from "../Training/Training";
 import { researchAreas } from "../Research and Innovation/Research";
+import { SERVICES } from "../../content/services";
+import { trackEvent } from "../../analytics";
+import { SITE } from "../../seo/site";
 
 // Every existing offering, grouped for the "What do you need?" dropdown
 const SERVICE_GROUPS = [
+  { label: "Consultation & Proposals", items: ["IT Consultation", "Project Proposal / Quotation"] },
+  { label: "IT Services", items: SERVICES.map((s) => s.name) },
   { label: "Software Development", items: developmentServices.map((s) => s.name) },
   { label: "Software Products", items: products.map((p) => p.title) },
   { label: "Creative Services", items: creativeServices.map((s) => s.title) },
@@ -38,7 +43,7 @@ const SERVICE_GROUPS = [
   { label: "Research & Innovation", items: researchAreas.map((r) => r.title) },
 ];
 
-const emptyForm = { name: "", email: "", phone: "", message: "" };
+const emptyForm = { name: "", email: "", phone: "", message: "", website: "" };
 
 const Contact = () => {
   const { enquiry, setEnquiry } = useOrder();
@@ -46,8 +51,10 @@ const Contact = () => {
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle"); // idle | sending | sent | mailto | error
   const [errorMsg, setErrorMsg] = useState("");
+  const startedAt = useRef(null); // first interaction, for the server's spam check
 
   const update = (field) => (e) => {
+    if (!startedAt.current) startedAt.current = Date.now();
     setForm((f) => ({ ...f, [field]: e.target.value }));
     if (errors[field]) setErrors((er) => ({ ...er, [field]: undefined }));
   };
@@ -74,7 +81,10 @@ const Contact = () => {
       phone: form.phone.trim(),
       service: enquiry,
       message: form.message.trim(),
+      website: form.website, // honeypot: always empty for people
+      elapsed: startedAt.current ? Date.now() - startedAt.current : undefined,
     };
+    const leadType = /consult/i.test(payload.service) ? "consultation" : /proposal|quotation/i.test(payload.service) ? "proposal" : "enquiry";
 
     if (!CONTACT_ENDPOINT) {
       // No backend configured: hand the message to the visitor's email app.
@@ -88,6 +98,7 @@ const Contact = () => {
         `Website enquiry${payload.service ? `: ${payload.service}` : ""}`
       )}&body=${encodeURIComponent(body)}`;
       setStatus("mailto");
+      trackEvent("generate_lead", { method: "email_app", lead_type: leadType, service: payload.service || "General enquiry" });
       return;
     }
 
@@ -100,6 +111,8 @@ const Contact = () => {
       });
       if (!res.ok) throw new Error(`Request failed (${res.status})`);
       setStatus("sent");
+      trackEvent("generate_lead", { method: "contact_form", lead_type: leadType, service: payload.service || "General enquiry" });
+      startedAt.current = null;
       setForm(emptyForm);
       setEnquiry("");
     } catch (err) {
@@ -113,7 +126,7 @@ const Contact = () => {
   const channels = [
     { icon: FaPhoneAlt, label: "Call us", value: BUSINESS_PHONE_DISPLAY, href: `tel:${BUSINESS_PHONE_TEL}` },
     { icon: FaEnvelope, label: "Email", value: BUSINESS_EMAIL, href: `mailto:${BUSINESS_EMAIL}` },
-    { icon: FaMapMarkerAlt, label: "Visit", value: "Nairobi, Kenya" },
+    { icon: FaMapMarkerAlt, label: "Location", value: `${SITE.locality}, ${SITE.countryName} · Serving East Africa` },
   ];
 
   return (
@@ -126,12 +139,13 @@ const Contact = () => {
           icon={FaComments}
           title={
             <>
-              Let's talk about <span>your project</span>
+              Request an <span>IT consultation</span>
             </>
           }
         >
-          Tell us what you need — a product, a service, a training programme or
-          research support — and our team will get back to you.
+          Tell us about your project, system or IT challenge — a consultation,
+          a proposal for custom software or ERP, cloud and integration work, IT
+          support, training or research — and our Nairobi team will get back to you.
         </SectionHeader>
 
         <div className="contact-grid">
@@ -271,6 +285,11 @@ const Contact = () => {
                   </select>
                 </div>
 
+                <div className="contact-hp" aria-hidden="true">
+                  <label htmlFor="contact-website">Leave this field empty</label>
+                  <input id="contact-website" tabIndex={-1} autoComplete="off" value={form.website} onChange={update("website")} />
+                </div>
+
                 <div className="ix-field">
                   <label htmlFor="contact-message">Message</label>
                   <textarea
@@ -319,7 +338,8 @@ const Contact = () => {
         </div>
       </div>
 
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
+        .contact-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
         .contact-grid {
           display: grid;
           grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
@@ -444,7 +464,7 @@ const Contact = () => {
             width: 100%;
           }
         }
-      `}</style>
+      ` }} />
     </section>
   );
 };

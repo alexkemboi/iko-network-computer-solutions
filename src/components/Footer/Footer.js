@@ -12,13 +12,14 @@ import {
   FaChevronRight,
 } from "react-icons/fa";
 
-import logo from "../../images/logo.png";
+import logo from "../../images/logo.webp";
+import { SITE } from "../../seo/site";
 
 const LinkList = ({ links }) => (
   <ul className="footer-links">
-    {links.map((label) => (
+    {links.map(([label, href]) => (
       <li key={label}>
-        <a href="/">
+        <a href={href}>
           <FaChevronRight aria-hidden="true" />
           <span>{label}</span>
         </a>
@@ -26,6 +27,15 @@ const LinkList = ({ links }) => (
     ))}
   </ul>
 );
+
+// Only profiles configured in src/seo/site.js are shown.
+const SOCIAL = [
+  ["linkedin", "LinkedIn", FaLinkedinIn],
+  ["facebook", "Facebook", FaFacebookF],
+  ["x", "X (Twitter)", FaTwitter],
+  ["instagram", "Instagram", FaInstagram],
+  ["github", "GitHub", FaGithub],
+].filter(([key]) => SITE.social[key]);
 
 const Footer = () => {
   const scrollToTop = () => {
@@ -46,15 +56,15 @@ const Footer = () => {
             {/* Company Info */}
             <div className="footer-brand">
               <div className="footer-brand__head">
-                <img src={logo} alt="" className="footer-logo" />
-                <h3>IKONEX SYSTEMS</h3>
+                <img src={logo} alt="" className="footer-logo" width="44" height="44" />
+                <p className="footer-brand__name">IKONEX SYSTEMS</p>
               </div>
 
               <p>
-                Delivering innovative software solutions, cyber services,
-                networking, branding, web development, and technology
-                consulting services that empower businesses to thrive in the
-                digital era.
+                {SITE.legalName} is an IT consultancy and software development
+                company in Nairobi, Kenya, delivering custom software, ERP
+                solutions, cloud services, system integration, IT
+                infrastructure and support across East Africa.
               </p>
 
               <div className="contact-info">
@@ -62,7 +72,7 @@ const Footer = () => {
                   <span className="contact-info__icon">
                     <FaMapMarkerAlt aria-hidden="true" />
                   </span>
-                  <span>Nairobi, Kenya</span>
+                  <span>{SITE.locality}, {SITE.countryName}</span>
                 </div>
 
                 <a href="tel:+254787088567">
@@ -83,69 +93,73 @@ const Footer = () => {
 
             {/* Products */}
             <div>
-              <h5 className="footer-heading">Services</h5>
+              <h2 className="footer-heading">IT Services</h2>
               <LinkList
                 links={[
-                  "Cyber Services",
-                  "Software Development",
-                  "Online Services",
-                  "Computer Solutions",
+                  ["IT Consultancy", "/services/it-consultancy"],
+                  ["Software Development", "/services/software-development"],
+                  ["ERP Solutions", "/services/erp-solutions"],
+                  ["Cloud Solutions", "/services/cloud-solutions"],
+                  ["System Integration", "/services/system-integration"],
+                  ["IT Support", "/services/it-support"],
                 ]}
               />
             </div>
 
             {/* Resources */}
             <div>
-              <h5 className="footer-heading">Resources</h5>
+              <h2 className="footer-heading">Solutions</h2>
               <LinkList
                 links={[
-                  "Support Center",
-                  "Developers",
-                  "Documentation",
-                  "System Status",
+                  ["All IT Services", "/services"],
+                  ["Web Development", "/services/web-development"],
+                  ["Mobile App Development", "/services/mobile-app-development"],
+                  ["Business Intelligence", "/services/business-intelligence"],
+                  ["Cyber & Digital Services", "/cyber-digital-services"],
+                  ["Training", "/training"],
                 ]}
               />
             </div>
 
             {/* Company */}
             <div>
-              <h5 className="footer-heading">Company</h5>
-              <LinkList links={["About Us", "Portfolio", "Contact", "Careers"]} />
+              <h2 className="footer-heading">Company</h2>
+              <LinkList
+                links={[
+                  ["About Us", "/what-we-do"],
+                  ["Portfolio", "/portfolio"],
+                  ["Research", "/research"],
+                  ["Insights", "/insights"],
+                  ["Contact", "#contact"],
+                  ["Client Portal", "#/login"],
+                ]}
+              />
             </div>
 
             {/* Social */}
-            <div>
-              <h5 className="footer-heading">Connect</h5>
-              <div className="social-links">
-                <a href="/" aria-label="Facebook">
-                  <FaFacebookF />
-                </a>
-                <a href="/" aria-label="Twitter">
-                  <FaTwitter />
-                </a>
-                <a href="/" aria-label="Instagram">
-                  <FaInstagram />
-                </a>
-                <a href="/" aria-label="LinkedIn">
-                  <FaLinkedinIn />
-                </a>
-                <a href="/" aria-label="GitHub">
-                  <FaGithub />
-                </a>
+            {SOCIAL.length > 0 && (
+              <div>
+                <h2 className="footer-heading">Connect</h2>
+                <div className="social-links">
+                  {SOCIAL.map(([key, label, Icon]) => (
+                    <a key={key} href={SITE.social[key]} aria-label={label} target="_blank" rel="noopener noreferrer">
+                      <Icon />
+                    </a>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* Bottom */}
           <div className="footer-bottom">
             <p>
-              © {new Date().getFullYear()} IKONEX Systems. All rights reserved.
+              © {new Date().getFullYear()} {SITE.legalName}. All rights reserved.
             </p>
 
             <div className="footer-bottom-links">
-              <a href="/">Privacy Policy</a>
-              <a href="/">Terms of Service</a>
-              <a href="/">SLA</a>
+              <a href="/privacy">Privacy Policy</a>
+              <a href="/sitemap.xml">Sitemap</a>
             </div>
 
             <button
@@ -159,7 +173,7 @@ const Footer = () => {
           </div>
         </div>
 
-        <style>{`
+        <style dangerouslySetInnerHTML={{ __html: `
           .footer-section {
             --footer-bg: #070b16;
             position: relative;
@@ -225,8 +239,9 @@ const Footer = () => {
             object-fit: contain;
           }
 
-          .footer-brand h3 {
+          .footer-brand__name {
             margin: 0;
+            line-height: 1.2;
             font-size: 1.35rem;
             font-weight: 800;
             background: var(--gradient-text);
@@ -443,7 +458,7 @@ const Footer = () => {
               justify-content: center;
             }
           }
-        `}</style>
+        ` }} />
       </footer>
     </>
   );

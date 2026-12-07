@@ -9,13 +9,16 @@ import {
   FaFlask,
   FaArrowRight,
   FaPhoneAlt,
+  FaMapMarkerAlt,
 } from "react-icons/fa";
 
-import slide1 from "../../images/banner.png";
-import slide2 from "../../images/header.png";
-import slide3 from "../../images/banner.png";
-import slide4 from "../../images/header.png";
-import slide5 from "../../images/banner.png";
+import banner from "../../images/banner.webp";
+import header from "../../images/header.webp";
+import { ConsultCta } from "../shared/PageParts";
+import { SITE } from "../../seo/site";
+
+const BANNER = { image: banner, width: 867, height: 676 };
+const HEADER = { image: header, width: 645, height: 387 };
 
 const SLIDE_DURATION = 5000;
 
@@ -24,17 +27,17 @@ function Home() {
 
   const slides = [
     {
-      image: slide1,
+      ...BANNER,
       icon: <FaLaptopCode />,
       category: "Software Development",
       title: "Build. Automate. Scale.",
       description: "We design and develop modern, secure, and scalable software solutions that turn complex business processes into simple digital experiences.",
       cta: "Explore Software Solutions",
-      href: "/what-we-do#software",
+      href: "/services/software-development",
     },
 
     {
-      image: slide2,
+      ...HEADER,
       icon: <FaGraduationCap />,
       category: "Software Development Training",
       title: "Learn. Build. Innovate.",
@@ -44,7 +47,7 @@ function Home() {
     },
 
     {
-      image: slide3,
+      ...BANNER,
       icon: <FaFlask />,
       category: "Research & Innovation",
       title: "Turning Ideas Into Solutions.",
@@ -54,7 +57,7 @@ function Home() {
     },
 
     {
-      image: slide4,
+      ...HEADER,
       icon: <FaRobot />,
       category: "Artificial Intelligence",
       title: "Intelligence That Drives Progress.",
@@ -64,13 +67,13 @@ function Home() {
     },
 
     {
-      image: slide5,
+      ...BANNER,
       icon: <FaChartBar />,
       category: "Data Analytics",
       title: "Turn Data Into Decisions.",
       description: "Transform complex data into meaningful insights through analytics, dashboards, visualization, and intelligent reporting.",
       cta: "Explore Data Analytics",
-      href: "/research",
+      href: "/services/business-intelligence",
     },
   ];
 
@@ -102,8 +105,7 @@ function Home() {
       <section
         className="hero-section"
         id="home"
-        aria-roledescription="carousel"
-        aria-label="Highlights"
+        aria-label="Introduction"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
         onFocus={() => setIsPaused(true)}
@@ -116,104 +118,98 @@ function Home() {
         <div className="glow glow-2"></div>
 
         <div className="hero-container">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentSlide}
-              initial={{
-                opacity: 0,
-                y: shouldReduceMotion ? 0 : 25,
-              }}
-              animate={{
-                opacity: 1,
-                y: 0,
-              }}
-              exit={{
-                opacity: 0,
-                y: shouldReduceMotion ? 0 : -20,
-              }}
-              transition={{
-                duration: 0.6,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="hero-card"
-              aria-live={isPaused ? "polite" : "off"}
-            >
-              {/* LEFT CONTENT */}
-              <div className="hero-content">
-                <div className="hero-badge">
-                  <span className="badge-icon">{slide.icon}</span>
-
-                  <span>{slide.category}</span>
-                </div>
-
-                <h1 className="hero-title">{slide.title}</h1>
-
-                <p className="hero-description">{slide.description}</p>
-
-                <div className="hero-buttons">
-                  <a href={slide.href} className="ix-btn ix-btn--primary hero-btn">
-                    {slide.cta}
-                    <FaArrowRight aria-hidden="true" />
-                  </a>
-
-                  <a href="#contact" className="ix-btn ix-btn--ghost hero-btn">
-                    <FaPhoneAlt aria-hidden="true" className="hero-btn__lead" />
-                    Contact Us
-                  </a>
-                </div>
-
-                {/* Dots */}
-                <div className="slider-dots" role="group" aria-label="Choose slide">
-                  {slides.map((s, index) => (
-                    <button
-                      key={index}
-                      type="button"
-                      className={`dot ${currentSlide === index ? "active-dot" : ""} ${
-                        isPaused ? "is-paused" : ""
-                      }`}
-                    aria-label={`Slide ${index + 1}: ${s.category} — ${s.title}`}
-                      aria-current={currentSlide === index ? "true" : undefined}
-                      onClick={() => setCurrentSlide(index)}
-                      onAnimationEnd={
-                        !shouldReduceMotion && currentSlide === index
-                          ? nextSlide
-                          : undefined
-                      }
-                      style={{ "--slide-duration": `${SLIDE_DURATION}ms` }}
-                    />
-                  ))}
-
-                  <span className="slide-count" aria-hidden="true">
-                    {String(currentSlide + 1).padStart(2, "0")}
-                    <span> / {String(slides.length).padStart(2, "0")}</span>
-                  </span>
-                </div>
+          <div className="hero-card">
+            {/* LEFT CONTENT — static so the H1 and copy are in the prerendered HTML */}
+            <div className="hero-content">
+              <div className="hero-badge">
+                <span className="badge-icon"><FaMapMarkerAlt /></span>
+                <span>Nairobi, Kenya · Serving East Africa</span>
               </div>
 
-              {/* RIGHT IMAGE */}
-              <div className="hero-image-wrapper">
-                <div className="hero-image-frame">
-                  <motion.img
+              <h1 className="hero-title">
+                Leading IT Consultancy &amp; Software Development Company in Kenya
+              </h1>
+
+              <p className="hero-description">
+                We deliver innovative IT consulting, custom software development, enterprise applications,
+                ERP solutions, cloud technologies, and digital transformation services that help businesses
+                improve efficiency, streamline operations, and accelerate growth.
+              </p>
+
+              <div className="hero-buttons">
+                <ConsultCta className="ix-btn ix-btn--primary hero-btn" cta="home-hero">
+                  Request IT Consultation
+                  <FaArrowRight aria-hidden="true" />
+                </ConsultCta>
+
+                <a href="/services" className="ix-btn ix-btn--ghost hero-btn">
+                  Explore Our Solutions
+                </a>
+              </div>
+
+              <a className="hero-phone" href={`tel:${SITE.phone}`}>
+                <FaPhoneAlt aria-hidden="true" /> Call {SITE.phoneDisplay}
+              </a>
+            </div>
+
+            {/* RIGHT: rotating showcase of what we do */}
+            <div className="hero-image-wrapper">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.a
+                  key={currentSlide}
+                  href={slide.href}
+                  className="hero-image-frame"
+                  initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: shouldReduceMotion ? 0 : -12 }}
+                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                  aria-live={isPaused ? "polite" : "off"}
+                >
+                  <img
                     src={slide.image}
-                    alt={`IKONEX ${slide.category}`}
+                    alt={`${slide.category} — IKONEX Systems`}
                     className="hero-image"
-                    initial={{
-                      scale: shouldReduceMotion ? 1 : 1.05,
-                    }}
-                    animate={{
-                      scale: 1,
-                    }}
-                    transition={{
-                      duration: 0.7,
-                    }}
+                    width={slide.width}
+                    height={slide.height}
+                    fetchpriority={currentSlide === 0 ? "high" : undefined}
                   />
-                </div>
+                  <span className="hero-slide-caption">
+                    <span className="badge-icon">{slide.icon}</span>
+                    <span>
+                      <strong>{slide.category}</strong>
+                      <span>{slide.title}</span>
+                    </span>
+                    <FaArrowRight aria-hidden="true" />
+                  </span>
+                </motion.a>
+              </AnimatePresence>
+
+              {/* Dots */}
+              <div className="slider-dots" role="group" aria-label="Choose highlight">
+                {slides.map((s, index) => (
+                  <button
+                    key={index}
+                    type="button"
+                    className={`dot ${currentSlide === index ? "active-dot" : ""} ${
+                      isPaused ? "is-paused" : ""
+                    }`}
+                    aria-label={`Highlight ${index + 1}: ${s.category}`}
+                    aria-current={currentSlide === index ? "true" : undefined}
+                    onClick={() => setCurrentSlide(index)}
+                    onAnimationEnd={
+                      !shouldReduceMotion && currentSlide === index
+                        ? nextSlide
+                        : undefined
+                    }
+                    style={{ "--slide-duration": `${SLIDE_DURATION}ms` }}
+                  />
+                ))}
               </div>
-            </motion.div>
-          </AnimatePresence>
+            </div>
+          </div>
         </div>
 
-        <style>{`
+        <style dangerouslySetInnerHTML={{ __html: `
           .hero-section {
             position: relative;
             min-height: 88vh;
@@ -287,7 +283,7 @@ function Home() {
 
           .hero-title {
             color: var(--heading);
-            font-size: clamp(2.3rem, 4.8vw, 4rem);
+            font-size: clamp(2rem, 4vw, 3.3rem);
             font-weight: 800;
             line-height: 1.06;
             letter-spacing: -0.04em;
@@ -324,6 +320,36 @@ function Home() {
             align-items: center;
           }
 
+          .hero-phone {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 22px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-decoration: none;
+          }
+
+          .hero-phone:hover { color: var(--brand-text); }
+
+          .hero-image-wrapper {
+            flex-direction: column;
+          }
+
+          .hero-slide-caption {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 10px 6px 4px;
+            color: var(--text-muted);
+            font-size: .9rem;
+            text-align: left;
+          }
+
+          .hero-slide-caption > span:nth-child(2) { display: grid; flex: 1; }
+          .hero-slide-caption strong { color: var(--heading); }
+          .hero-image-frame { display: block; text-decoration: none; }
+
           .hero-image-frame {
             position: relative;
             width: 100%;
@@ -337,8 +363,10 @@ function Home() {
           .hero-image {
             display: block;
             width: 100%;
+            height: auto;
+            aspect-ratio: 4 / 3;
+            object-fit: contain;
             border-radius: 20px;
-            object-fit: cover;
             box-shadow: var(--shadow-lg);
           }
 
@@ -478,7 +506,7 @@ function Home() {
               width: 100%;
             }
           }
-        `}</style>
+        ` }} />
       </section>
 
     </>

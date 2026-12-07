@@ -214,7 +214,7 @@ const TrainingComponent = () => {
         <SectionCta text="Training a team or planning a class intake?" label="Talk to us" />
       </div>
 
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         .course-card .ix-card__title {
           font-size: 1.2rem;
           min-height: 2.6em;
@@ -242,7 +242,7 @@ const TrainingComponent = () => {
           font-size: .9rem;
           color: var(--heading);
         }
-      `}</style>
+      ` }} />
     </section>
   );
 };

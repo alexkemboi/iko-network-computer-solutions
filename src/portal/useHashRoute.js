@@ -7,7 +7,7 @@ export const readHash = () => {
   return { path, query: new URLSearchParams(query) };
 };
 
-export const isPortalHash = () => /^#\/(login|signup|app)(\/|\?|$)/.test(window.location.hash);
+export const isPortalHash = () => typeof window !== "undefined" && /^#\/(login|signup|app)(\/|\?|$)/.test(window.location.hash);
 
 export function useHashRoute() {
   const [route, setRoute] = useState(readHash);

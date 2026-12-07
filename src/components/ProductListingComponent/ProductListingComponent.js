@@ -3,14 +3,14 @@ import { motion } from "framer-motion";
 import { FaArrowRight, FaExternalLinkAlt, FaGlobe, FaCubes, FaShoppingCart } from "react-icons/fa";
 import { useOrder } from "../../commerce/OrderContext";
 import SectionHeader, { useRevealVariants } from "../shared/SectionHeader";
-import ikonexShot from "../../images/products/ikonex.jpg";
-import abraShot from "../../images/products/abra.jpg";
-import dssShot from "../../images/products/dss.jpg";
-import saipeiShot from "../../images/products/saipei.jpg";
-import baronShot from "../../images/products/baron.jpg";
-import electionsShot from "../../images/products/elections.jpg";
-import chessShot from "../../images/products/chess254.jpg";
-import beesmartShot from "../../images/products/beesmart.jpg";
+import ikonexShot from "../../images/products/ikonex.webp";
+import abraShot from "../../images/products/abra.webp";
+import dssShot from "../../images/products/dss.webp";
+import saipeiShot from "../../images/products/saipei.webp";
+import baronShot from "../../images/products/baron.webp";
+import electionsShot from "../../images/products/elections.webp";
+import chessShot from "../../images/products/chess254.webp";
+import beesmartShot from "../../images/products/beesmart.webp";
 
 // The catalogue remains the single source of truth for the live product showcase,
 // the portfolio page and the clients strip. A product either has its own live site
@@ -118,7 +118,7 @@ const ProductListComponent = () => {
           {visibleProducts.map((product) => <ProductCard key={product.title} product={product} variants={cardVariants} />)}
         </div>
       </div>
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         .products-showcase { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:16px; }
         .product-showcase-card { overflow:hidden; padding:0; display:flex; flex-direction:column; }
         .product-showcase-card { transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s var(--ease); }
@@ -149,7 +149,7 @@ const ProductListComponent = () => {
         .product-showcase-card__actions { display:flex;gap:8px;margin-top:auto; }
         .product-showcase-card__actions .ix-btn { flex:1;justify-content:center;min-height:34px;padding:6px 10px;font-size:.8rem;font-weight:700; }
         @media(max-width:520px) { .products-showcase{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;} }
-      `}</style>
+      ` }} />
     </section>
   );
 };

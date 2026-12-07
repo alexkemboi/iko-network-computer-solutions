@@ -98,6 +98,27 @@ export const smsReady = () => {
   return Boolean(c.username && c.apiKey);
 };
 
+// Failures before a connection is made — the request never reached the provider,
+// so retrying can't send a message twice.
+const CONNECT_ERRORS = new Set(["UND_ERR_CONNECT_TIMEOUT", "ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "ENETUNREACH", "EHOSTUNREACH"]);
+
+/** fetch() that retries connection failures (3 attempts) and names the cause instead of "fetch failed". */
+async function fetchRetryingConnect(url, init, attempts = 3) {
+  for (let i = 1; ; i++) {
+    try {
+      return await fetch(url, init);
+    } catch (err) {
+      const code = err.cause?.code;
+      if (CONNECT_ERRORS.has(code) && i < attempts) {
+        await new Promise((r) => setTimeout(r, 1000 * i));
+        continue;
+      }
+      const host = (() => { try { return new URL(url).host; } catch { return url; } })();
+      throw Object.assign(new Error(`fetch failed: ${code || err.cause?.message || err.message} (${host})`), { cause: err.cause });
+    }
+  }
+}
+
 /**
  * Send one message to many numbers (≤ 1000 per call).
  * Returns [{ number, status, statusCode, messageId, cost }] and a summary message.
@@ -115,14 +136,14 @@ export async function sendSms({ to, message, from }) {
   const sender = from || c.senderId;
   if (sender) body.set("from", sender);
 
-  const r = await fetch(c.url, {
+  const r = await fetchRetryingConnect(c.url, {
     method: "POST",
     headers: {
       apiKey: c.apiKey,
       Accept: "application/json",
       "Content-Type": "application/x-www-form-urlencoded",
     },
-    body,
+    body: body.toString(),
   });
   const text = await r.text();
   let j = {};

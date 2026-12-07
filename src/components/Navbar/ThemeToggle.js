@@ -35,7 +35,7 @@ const ThemeToggle = ({ className = "" }) => {
         <FaMoon className="theme-switch__icon theme-switch__icon--moon" />
       </span>
 
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         .theme-switch {
           position: relative;
           flex-shrink: 0;
@@ -117,7 +117,7 @@ const ThemeToggle = ({ className = "" }) => {
           opacity: 1;
           transform: rotate(0) scale(1);
         }
-      `}</style>
+      ` }} />
     </button>
   );
 };

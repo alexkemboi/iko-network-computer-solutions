@@ -208,7 +208,7 @@ const ResearchInnovationComponent = () => {
         <SectionCta text="Exploring an idea or an emerging technology?" label="Start a conversation" />
       </div>
 
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         .research-section {
           background:
             radial-gradient(900px 480px at 50% 0%, var(--brand-soft), transparent 70%),
@@ -271,7 +271,7 @@ const ResearchInnovationComponent = () => {
             margin-top: -16px;
           }
         }
-      `}</style>
+      ` }} />
     </section>
   );
 };

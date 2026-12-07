@@ -59,7 +59,7 @@ const DetailsModal = ({ item, onClose, onOrder, onEnquire }) => {
             </>
           )}
 
-          <style>{`
+          <style dangerouslySetInnerHTML={{ __html: `
             .details-desc {
               color: var(--text-muted);
               line-height: 1.75;
@@ -82,7 +82,7 @@ const DetailsModal = ({ item, onClose, onOrder, onEnquire }) => {
               background: var(--surface-strong);
               margin: 0;
             }
-          `}</style>
+          ` }} />
         </>
       )}
     </Modal>

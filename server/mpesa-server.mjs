@@ -505,6 +505,12 @@ const contact = async (req, res) => {
   if (rateLimited(`contact:${clientIp(req)}`, 5, 10 * 60 * 1000)) {
     return send(res, 429, { error: "Too many messages. Please try again later." });
   }
+  // Spam traps: a hidden field people never see, and forms submitted faster than
+  // a person can type. Bots get a normal-looking reply so they don't adapt.
+  const elapsed = Number(b.elapsed);
+  if (String(b.website || "").trim() || (Number.isFinite(elapsed) && elapsed < 2500)) {
+    return send(res, 200, { ok: true });
+  }
   appendJsonl("messages.jsonl", {
     name,
     email: String(b.email || "").slice(0, 200),

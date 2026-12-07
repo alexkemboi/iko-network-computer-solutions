@@ -3,9 +3,12 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
+import { hydration } from "../seo/location";
 
 export const THEME_STORAGE_KEY = "ikonex-theme";
 
@@ -25,8 +28,13 @@ const readStoredTheme = () => {
   return null;
 };
 
+const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+// Prerendered HTML is always rendered with the default theme.
+const SERVER_THEME = "dark";
+
 const getInitialTheme = () => {
-  if (typeof window === "undefined") return "dark";
+  if (typeof window === "undefined" || hydration.active) return SERVER_THEME;
 
   // The inline script in public/index.html already set this before first paint.
   const fromDom = document.documentElement.getAttribute("data-theme");
@@ -52,8 +60,22 @@ const applyTheme = (theme) => {
 
 export const ThemeProvider = ({ children }) => {
   const [theme, setThemeState] = useState(getInitialTheme);
+  const hydrating = useRef(hydration.active);
+
+  // When hydrating, React first matches the server's default theme; switch to
+  // the visitor's theme (already on <html>) before the browser paints.
+  useClientLayoutEffect(() => {
+    if (!hydrating.current) return;
+    const fromDom = document.documentElement.getAttribute("data-theme");
+    if ((fromDom === "light" || fromDom === "dark") && fromDom !== theme) setThemeState(fromDom);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
+    if (hydrating.current) {
+      hydrating.current = false; // <html> already has the right theme
+      return;
+    }
     applyTheme(theme);
   }, [theme]);
 

@@ -10,7 +10,7 @@ import {
   FaSms,
   FaMoneyBillWave,
 } from "react-icons/fa";
-import logo from "../images/logo.png";
+import logo from "../images/logo.webp";
 import ThemeToggle from "../components/Navbar/ThemeToggle";
 import { useAuth } from "./AuthContext";
 import { Notice } from "./ui";

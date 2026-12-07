@@ -13,6 +13,7 @@ import {
   FaSyncAlt,
   FaPaperPlane,
   FaCircle,
+  FaEllipsisV,
 } from "react-icons/fa";
 
 // ------------------------------------------------------------------ toasts
@@ -233,6 +234,77 @@ export const Pager = ({ page, pageSize, total, onPage }) => {
         </button>
       </div>
     </div>
+  );
+};
+
+// ------------------------------------------------------------------ action menu
+/**
+ * Kebab (⋮) button with a dropdown of actions: [{ label, icon, onClick, disabled, tone }].
+ * Positioned against the viewport so scrolling table wrappers don't clip it; clicks
+ * don't bubble, so it can sit inside a clickable table row.
+ */
+export const ActionMenu = ({ items, label = "Actions" }) => {
+  const [pos, setPos] = useState(null);
+  const btnRef = useRef(null);
+  const menuRef = useRef(null);
+  const visible = items.filter(Boolean);
+
+  useEffect(() => {
+    if (!pos) return undefined;
+    const close = () => setPos(null);
+    const outside = (e) => !menuRef.current?.contains(e.target) && !btnRef.current?.contains(e.target) && close();
+    const esc = (e) => {
+      if (e.key !== "Escape") return;
+      close();
+      btnRef.current?.focus();
+    };
+    document.addEventListener("mousedown", outside);
+    document.addEventListener("keydown", esc);
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    menuRef.current?.querySelector("button:not(:disabled)")?.focus();
+    return () => {
+      document.removeEventListener("mousedown", outside);
+      document.removeEventListener("keydown", esc);
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+    };
+  }, [pos]);
+
+  const toggle = (e) => {
+    e.stopPropagation();
+    if (pos) return setPos(null);
+    const r = btnRef.current.getBoundingClientRect();
+    const below = window.innerHeight - r.bottom > visible.length * 40 + 24;
+    setPos({ right: Math.max(8, window.innerWidth - r.right), ...(below ? { top: r.bottom + 6 } : { bottom: window.innerHeight - r.top + 6 }) });
+  };
+
+  return (
+    <span className="px-actions" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+      <button ref={btnRef} type="button" className="px-iconbtn" onClick={toggle} aria-label={label} aria-haspopup="menu" aria-expanded={Boolean(pos)}>
+        <FaEllipsisV />
+      </button>
+      {pos && (
+        <div ref={menuRef} className="px-actions__menu" role="menu" style={pos}>
+          {visible.map(({ label: l, icon: Icon, onClick, disabled, tone }) => (
+            <button
+              key={l}
+              type="button"
+              role="menuitem"
+              disabled={disabled}
+              className={tone ? `is-${tone}` : ""}
+              onClick={() => {
+                setPos(null);
+                onClick();
+              }}
+            >
+              {Icon && <Icon aria-hidden="true" />}
+              {l}
+            </button>
+          ))}
+        </div>
+      )}
+    </span>
   );
 };
 

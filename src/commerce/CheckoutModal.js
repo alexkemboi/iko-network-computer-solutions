@@ -449,7 +449,7 @@ const CheckoutModal = ({ item, onClose, onEnquire }) => {
         </div>
       )}
 
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         .checkout-state {
           text-align: center;
           padding: 12px 6px 4px;
@@ -508,7 +508,7 @@ const CheckoutModal = ({ item, onClose, onEnquire }) => {
           cursor: pointer;
           font-family: inherit;
         }
-      `}</style>
+      ` }} />
     </Modal>
   );
 };

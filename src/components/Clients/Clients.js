@@ -68,7 +68,7 @@ const Clients = () => {
           </ul>
         </div>
       </div>
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         .clients-section { background:var(--bg); }
         .clients-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;list-style:none;padding:0;margin:0; }
         .client-tile { position:relative;display:flex;flex-direction:row;align-items:center;text-align:left;gap:12px;padding:14px 16px;text-decoration:none;height:100%;transition:transform .25s var(--ease),border-color .25s var(--ease); }
@@ -89,7 +89,7 @@ const Clients = () => {
         .clients-tech__logo img { display:block;max-width:100%;max-height:100%;object-fit:contain; }
         .clients-tech__item strong { display:block;color:var(--heading);font-size:.88rem;line-height:1.25; }
         .clients-tech__item span span { color:var(--text-muted);font-size:.74rem; }
-      `}</style>
+      ` }} />
     </section>
   );
 };

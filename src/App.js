@@ -1,16 +1,12 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import './App.css';
 import NavbarComponent from "./components/Navbar/Navbar";
-import Home from './components/Home/Home';
 import Footer from "./components/Footer/Footer";
-import ProductListComponent from './components/ProductListingComponent/ProductListingComponent';
-import ServiceListComponent from './components/ServiceListingComponent/ServiceListingComponent';
-import TrainingComponent from "./components/Training/Training"
-import ResearchComponent from "./components/Research and Innovation/Research"
-import Capabilities from "./components/Capabilities/Capabilities";
-import Portfolio from "./components/Portfolio/Portfolio";
-import Clients from "./components/Clients/Clients";
 import Contact from "./components/Contact/Contact";
+import ConsentBanner from "./components/shared/ConsentBanner";
+import { resolvePage } from "./routes";
+import { currentPath } from "./seo/location";
+import { applyHead } from "./seo/head";
 import { OrderProvider } from "./commerce/OrderContext";
 import { isPortalHash } from "./portal/useHashRoute";
 
@@ -53,39 +49,26 @@ const useCardSpotlight = () => {
   }, []);
 };
 
-// Standalone pages, keyed by pathname. Anything else renders the landing page.
-const PAGES = {
-  "/what-we-do": () => <>
-    <Capabilities/>
-    <ServiceListComponent/>
-  </>,
-  "/training": () => <TrainingComponent/>,
-  "/research": () => <ResearchComponent/>,
-  "/portfolio": () => <>
-    <Portfolio/>
-    <Clients/>
-  </>,
-  "/cyber-digital-services": () => <ServiceListComponent dedicated />,
-};
-
 function Website() {
   useCardSpotlight();
-  const path = window.location.pathname.replace(/\/$/, "");
-  const page = PAGES[path] || (() => <>
-    <Home/>
-    <ProductListComponent/>
-    <Clients/>
-  </>);
+  const page = resolvePage(currentPath());
+
+  // Prerendered pages already carry the right <head>; this keeps it correct in
+  // development and when a server falls back to index.html for unknown URLs.
+  useEffect(() => {
+    applyHead(page.meta);
+  }, [page]);
 
   return (
     <OrderProvider>
     <div>
           <NavbarComponent/>
           <main id="main-content">
-            {page()}
+            {page.render()}
             <Contact/>
           </main>
           <Footer/>
+          <ConsentBanner/>
     </div>
     </OrderProvider>
   );

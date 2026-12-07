@@ -13,7 +13,6 @@
     "nodemailer": "^6.10.1",
     "pg": "^8.13.1",
     "react": "^18.2.0",
-    "react-bootstrap": "^2.9.1",
     "react-dom": "^18.2.0",
     "react-icons": "^5.6.0",
     "react-scripts": "5.0.1",
@@ -22,15 +21,17 @@
   "scripts": {
     "start": "react-scripts start",
     "dev": "react-scripts start",
-    "build": "react-scripts build",
+    "build": "react-scripts build && node scripts/prerender.js",
     "test": "react-scripts test",
-  "test:server": "node --test \"server/test/*.test.mjs\"",
+    "test:server": "node --test \"server/test/*.test.mjs\"",
     "eject": "react-scripts eject",
     "api": "node server/mpesa-server.mjs",
     "mpesa:check": "node server/mpesa-check.mjs",
     "db:setup": "node server/db-setup.mjs",
     "user": "node server/user.mjs",
-    "db:migrate-pg": "node server/db-migrate-postgres.mjs"
+    "db:migrate-pg": "node server/db-migrate-postgres.mjs",
+    "prerender": "node scripts/prerender.js",
+    "seo:audit": "node scripts/seo-audit.js"
   },
   "eslintConfig": {
     "extends": [

@@ -259,7 +259,7 @@ const OnlineServices = () => {
         <SectionCta text="Don't see the service you need?" label="Ask our team" />
       </div>
 
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         .online-toolbar {
           align-items: center;
         }
@@ -338,7 +338,7 @@ const OnlineServices = () => {
           font-size: .84rem;
           border-radius: 11px;
         }
-      `}</style>
+      ` }} />
     </section>
   );
 };

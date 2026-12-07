@@ -1,70 +1,41 @@
-# Getting Started with Create React App
+# IKONEX Systems website
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Company website and client portal for **Ikonex Systems Limited**, an IT consultancy and software development company in Nairobi, Kenya — https://ikonexsystems.com.
 
-## Available Scripts
+- React 18 single-page app, **prerendered at build time** so every public page ships as complete HTML with its own metadata and structured data.
+- Node API in `server/` (M-Pesa Express payments, contact form, client portal) — see [server/README.md](server/README.md).
 
-In the project directory, you can run:
+## Scripts
 
-### `npm start`
+| Command | What it does |
+| --- | --- |
+| `npm start` | Development server on http://localhost:3000 (API mounted at `/api`). |
+| `npm run build` | Production build into `build/`, then `scripts/prerender.js` writes one HTML file per page, `404.html` and `sitemap.xml`. |
+| `npm run seo:audit` | Checks the build: unique titles/descriptions, canonicals, one H1 per page, JSON-LD, broken internal links, robots/sitemap. Run after `npm run build`. |
+| `npm run test:server` | API tests. |
+| `npm run api` | Run the API on its own (production uses pm2). |
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Where things live
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+| Path | Purpose |
+| --- | --- |
+| `src/routes.js` | Every public URL with its title, description and JSON-LD. Add new pages here. |
+| `src/content/services.js` | Service pages (`/services/<slug>`). |
+| `src/content/articles*.js` | Insights articles (`/insights/<slug>`). |
+| `src/seo/site.js` | Business name, contact details, social profiles used in metadata and schema. |
+| `src/seo/` | Head tags, Schema.org builders. |
+| `src/analytics.js` | GA4 / GTM with consent, lead and click events. |
+| `scripts/prerender.js` | Build-time rendering, 404 page and sitemap. |
+| `server/nginx/ikonexsystems.conf` | Reference nginx site (clean URLs, real 404s, HTTPS, caching). |
+| `docs/SEO.md` | SEO setup, Search Console / Analytics steps and validation report. |
 
-### `npm test`
+## Adding content
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- **Service page:** add an entry to `src/content/services.js` (follow the existing shape). It is routed, prerendered, added to the sitemap and the services hub automatically.
+- **Article:** add an entry to an `src/content/articles*.js` file. Link to pages with `[anchor text](/path)`.
 
-### `npm run build`
+Then `npm run build && npm run seo:audit`.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Deployment
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Pushing to `main` runs `.github/workflows/deploy.yml`, which builds on the VPS and copies `build/` to `/var/www/ikonexsystems`. The nginx site must serve the prerendered files — see `server/nginx/ikonexsystems.conf` and `docs/SEO.md`.

@@ -59,8 +59,8 @@ const SMS_FIELDS = [
   { name: "username", label: "Username", type: "text", env: "AT_USERNAME", required: true, group: "Account", max: 80,
     hint: "Your Africa's Talking app username (\"sandbox\" in the sandbox)." },
   { name: "apiKey", label: "API key", type: "secret", env: "AT_API_KEY", required: true, group: "Account" },
-  { name: "senderId", label: "Sender ID", type: "text", env: "AT_SENDER_ID", group: "Sending", max: 11, pattern: "^[A-Za-z0-9 ]{1,11}$",
-    hint: "Alphanumeric sender name approved by Africa's Talking (max 11). Leave empty for the shared short code." },
+  { name: "senderId", label: "Sender ID", type: "text", env: "AT_SENDER_ID", group: "Sending", max: 11, pattern: "^[A-Za-z0-9 ._&\\-]{1,11}$",
+    hint: "Sender name approved by Africa's Talking (max 11 characters: letters, numbers, spaces, - _ . &). Leave empty for the shared short code." },
   { name: "apiUrl", label: "API endpoint", type: "url", env: "AT_API_URL", group: "Sending",
     hint: "Leave empty to use the standard endpoint for the selected environment." },
 ];
@@ -159,7 +159,7 @@ export function validateField(field, value) {
   if (field.pattern && !new RegExp(field.pattern).test(v)) {
     if (field.name.toLowerCase().includes("shortcode")) return "Short codes are 5–7 digits.";
     if (field.name === "partyB") return "Enter the Till number (digits only).";
-    if (field.name === "senderId") return "Letters, numbers and spaces only (max 11).";
+    if (field.name === "senderId") return "Up to 11 characters: letters, numbers, spaces and - _ . &";
     return "Invalid format.";
   }
   return null;

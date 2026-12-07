@@ -11,43 +11,42 @@ import {
   FaLaptopCode,
   FaGraduationCap,
   FaFlask,
-  FaBrain,
   FaChartLine,
   FaShieldAlt,
-  FaPaintBrush,
   FaDesktop,
   FaCubes,
   FaLightbulb,
+  FaCogs,
+  FaCloud,
+  FaProjectDiagram,
+  FaNewspaper,
 } from "react-icons/fa";
 
-import logo from "../../images/logo.png";
+import logo from "../../images/logo.webp";
 import ThemeToggle from "./ThemeToggle";
+import { currentPath } from "../../seo/location";
 import "./Navbar.css";
 
 /*
- * "What We Do" menu: one flat list of service categories, shown as a 4 x 2 grid
- * on desktop and a single list in the mobile sidebar. Links point at the
- * existing pages/sections (AI and Data Analytics live on the Research page;
- * there is no Computers page yet, so it opens the enquiry form).
+ * "Services" menu: the main IT service pages as a 4 x 2 grid on desktop and a
+ * single list in the mobile sidebar. "View all" opens the /services hub.
  */
 const WHAT_WE_DO = [
-  { label: "Software Development", href: "/what-we-do#software", icon: FaLaptopCode, blurb: "Web, mobile & business systems" },
-  { label: "Software Development Training", href: "/training", icon: FaGraduationCap, blurb: "Practical, industry-led courses" },
-  { label: "Research & Innovation", href: "/research", icon: FaFlask, blurb: "Applied technology research" },
-  { label: "Artificial Intelligence", href: "/research", icon: FaBrain, blurb: "Automation & intelligent systems" },
-  { label: "Data Analytics", href: "/research", icon: FaChartLine, blurb: "Dashboards, reports & insight" },
-  { label: "Cyber Services", href: "/cyber-digital-services#cyber", icon: FaShieldAlt, blurb: "Documents, applications & support" },
-  { label: "Creative Design", href: "/cyber-digital-services#graphics-design", icon: FaPaintBrush, blurb: "Graphics, branding & print" },
-  { label: "Computers", href: "#contact", icon: FaDesktop, blurb: "Hardware, networking & IT support" },
+  { label: "IT Consultancy", href: "/services/it-consultancy", icon: FaLightbulb, blurb: "Strategy, audits & technology advice" },
+  { label: "Software Development", href: "/services/software-development", icon: FaLaptopCode, blurb: "Custom software, web & mobile apps" },
+  { label: "ERP Solutions", href: "/services/erp-solutions", icon: FaCogs, blurb: "Finance, inventory, POS & operations" },
+  { label: "Cloud Solutions", href: "/services/cloud-solutions", icon: FaCloud, blurb: "Hosting, migration & backups" },
+  { label: "System Integration", href: "/services/system-integration", icon: FaProjectDiagram, blurb: "APIs, M-Pesa, SMS & connected systems" },
+  { label: "Business Intelligence", href: "/services/business-intelligence", icon: FaChartLine, blurb: "Dashboards, reports & insight" },
+  { label: "IT Infrastructure & Support", href: "/services/it-infrastructure", icon: FaDesktop, blurb: "Hardware, networking & IT support" },
+  { label: "Cyber & Creative Services", href: "/cyber-digital-services", icon: FaShieldAlt, blurb: "Cyber services, design & printing" },
 ];
 
 // Standalone pages linked directly from the top-level nav.
 const PAGE_LINKS = [
   { label: "Training", href: "/training", icon: FaGraduationCap },
-  { label: "Research", href: "/research", icon: FaLightbulb },
+  { label: "Research", href: "/research", icon: FaFlask },
 ];
-
-const currentPath = () => window.location.pathname.replace(/\/$/, "") || "/";
 
 const NavbarComponent = () => {
   const path = currentPath();
@@ -197,14 +196,14 @@ const NavbarComponent = () => {
       >
         <div className="navbar-container">
           {/* Logo */}
-          <a href="/" className="navbar-brand-custom">
-            <img src={logo} alt="IKONEX Logo" className="logo-img" />
+          <a href="/" className="navbar-brand-custom" aria-label="IKONEX Systems home">
+            <img src={logo} alt="IKONEX Systems logo" className="logo-img" width="48" height="48" />
 
             <div className="brand-text">
               <span className="brand-primary">IKONEX SYSTEMS</span>
 
               <span className="brand-secondary">
-                SOFTWARE • CYBER • TRAINING
+                IT CONSULTANCY • SOFTWARE
               </span>
             </div>
           </a>
@@ -214,7 +213,7 @@ const NavbarComponent = () => {
             <ul className="custom-nav">
               <li>
                 <a href="/" className={`nav-link-custom ${path === "/" ? "active" : ""}`}>
-                  About
+                  Home
                 </a>
               </li>
 
@@ -226,13 +225,13 @@ const NavbarComponent = () => {
                 <button
                   type="button"
                   ref={triggerRef}
-                  className={`nav-link-custom nav-mega__trigger ${["/what-we-do", "/cyber-digital-services"].includes(path) ? "active" : ""}`}
+                  className={`nav-link-custom nav-mega__trigger ${path.startsWith("/services") || ["/what-we-do", "/cyber-digital-services"].includes(path) ? "active" : ""}`}
                   aria-expanded={isMegaOpen}
                   aria-controls="what-we-do-menu"
                   onClick={() => setIsMegaOpen((v) => !v)}
                   onKeyDown={onTriggerKeyDown}
                 >
-                  What We Do
+                  Services
                   <FaChevronDown className="nav-mega__chevron" aria-hidden="true" />
                 </button>
 
@@ -240,14 +239,14 @@ const NavbarComponent = () => {
                   id="what-we-do-menu"
                   className="mega-panel"
                   role="region"
-                  aria-label="What We Do"
+                  aria-label="Services"
                   ref={panelRef}
                   onKeyDown={onPanelKeyDown}
                 >
                   <div className="mega-panel__inner">
                     <div className="mega-head">
-                      <span className="mega-head__title">Explore Our Services</span>
-                      <a href="/what-we-do" className="mega-head__all" onClick={closeMega}>
+                      <span className="mega-head__title">IT Services &amp; Solutions</span>
+                      <a href="/services" className="mega-head__all" onClick={closeMega}>
                         View all
                         <FaArrowRight aria-hidden="true" />
                       </a>
@@ -286,6 +285,12 @@ const NavbarComponent = () => {
               <li>
                 <a href="/portfolio" className={`nav-link-custom ${path === "/portfolio" ? "active" : ""}`}>
                   Portfolio
+                </a>
+              </li>
+
+              <li>
+                <a href="/insights" className={`nav-link-custom ${path.startsWith("/insights") ? "active" : ""}`}>
+                  Insights
                 </a>
               </li>
 
@@ -336,7 +341,7 @@ const NavbarComponent = () => {
       >
         <div className="mobile-sidebar-header">
           <div className="mobile-brand">
-            <img src={logo} alt="IKONEX Logo" />
+            <img src={logo} alt="" width="42" height="42" />
 
             <span>IKONEX</span>
           </div>
@@ -354,7 +359,7 @@ const NavbarComponent = () => {
           <li>
             <a href="/" onClick={closeMenu}>
               <FaInfoCircle className="mobile-nav__icon" aria-hidden="true" />
-              About Us
+              Home
             </a>
           </li>
 
@@ -367,7 +372,7 @@ const NavbarComponent = () => {
               onClick={() => setIsMobileWhatOpen((v) => !v)}
             >
               <FaCubes className="mobile-nav__icon" aria-hidden="true" />
-              What We Do
+              Services
               <FaChevronDown className="mobile-acc__chevron" aria-hidden="true" />
             </button>
 
@@ -388,7 +393,7 @@ const NavbarComponent = () => {
                     );
                   })}
                   <li>
-                    <a href="/what-we-do" className="mobile-services__all" onClick={closeMenu}>
+                    <a href="/services" className="mobile-services__all" onClick={closeMenu}>
                       View all services
                       <FaArrowRight aria-hidden="true" />
                     </a>
@@ -414,6 +419,13 @@ const NavbarComponent = () => {
             <a href="/portfolio" onClick={closeMenu}>
               <FaBriefcase className="mobile-nav__icon" aria-hidden="true" />
               Portfolio
+            </a>
+          </li>
+
+          <li>
+            <a href="/insights" onClick={closeMenu}>
+              <FaNewspaper className="mobile-nav__icon" aria-hidden="true" />
+              Insights
             </a>
           </li>
 

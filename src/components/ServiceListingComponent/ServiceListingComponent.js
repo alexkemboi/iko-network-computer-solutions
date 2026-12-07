@@ -68,7 +68,7 @@ const ServiceListComponent = ({ dedicated = false }) => {
         </motion.div>
         {dedicated && <div className="services-page-close"><strong>One Partner. Multiple Digital Solutions.</strong><a className="ix-btn ix-btn--primary" href="#contact">Talk to our team <FaArrowRight aria-hidden="true" /></a></div>}
       </div>
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         .services-consolidated { background:var(--bg); }
         .services-page-hero { max-width:900px;margin:0 auto clamp(42px,6vw,68px);text-align:center; }
         .services-page-hero .ix-eyebrow { display:inline-flex;align-items:center;gap:8px; }
@@ -94,7 +94,7 @@ const ServiceListComponent = ({ dedicated = false }) => {
         @media(max-width:950px) { .services-consolidated__grid{grid-template-columns:1fr 1fr;} .services-group:last-child{grid-column:1/-1;} }
         @media(max-width:640px) { .services-consolidated__grid{grid-template-columns:1fr;} .services-group:last-child{grid-column:auto;} }
         @media(max-width:760px) { .services-consolidated--page .services-consolidated__grid{grid-template-columns:1fr;} }
-      `}</style>
+      ` }} />
     </section>
   );
 };

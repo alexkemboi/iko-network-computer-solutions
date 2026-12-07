@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import { FaSms, FaPaperPlane, FaFileUpload, FaUsers } from "react-icons/fa";
+import { FaSms, FaPaperPlane, FaFileUpload, FaUsers, FaRedoAlt, FaEdit, FaEye } from "react-icons/fa";
 import { api, qs, dateTime, phoneFmt } from "../api";
-import { Card, PageHeader, StatusBadge, DataTable, Pager, Segmented, useLoad, Drawer, DL, Notice, useToast } from "../ui";
+import { Card, PageHeader, StatusBadge, DataTable, Pager, Segmented, useLoad, Drawer, DL, Notice, useToast, ActionMenu } from "../ui";
 import Modal from "../../commerce/Modal";
 
 const AUDIENCES = [
@@ -20,14 +20,26 @@ const smsParts = (text) => {
   return { parts: n === 0 ? 0 : n <= single ? 1 : Math.ceil(n / multi), unicode, perPart: n <= single ? single : multi };
 };
 
-const CampaignDrawer = ({ id, onClose }) => {
-  const { data, loading } = useLoad(() => (id ? api(`/portal/sms/${id}`) : Promise.resolve(null)), [id]);
+const CampaignDrawer = ({ id, onClose, actionsFor, version }) => {
+  const { data, loading, reload } = useLoad(() => (id ? api(`/portal/sms/${id}`) : Promise.resolve(null)), [id, version]);
   const c = data?.campaign;
+
+  // keep the recipient statuses current while a resend is going out
+  useEffect(() => {
+    if (c?.status !== "sending") return undefined;
+    const t = setTimeout(reload, 3000);
+    return () => clearTimeout(t);
+  }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <Drawer open={Boolean(id)} onClose={onClose} title="SMS campaign" subtitle={c ? dateTime(c.createdAt) : ""}>
-      {loading && <div className="px-skeleton px-skeleton--block" />}
+      {loading && !c && <div className="px-skeleton px-skeleton--block" />}
       {c && (
         <>
+          <div className="px-rowbetween">
+            <h3 className="px-subhead">Message</h3>
+            <ActionMenu label="Campaign actions" items={actionsFor(c, { inDrawer: true })} />
+          </div>
           <blockquote className="px-quote">{c.message}</blockquote>
           <DL
             items={[
@@ -65,7 +77,11 @@ const BulkSms = ({ query, navigate }) => {
   const [confirm, setConfirm] = useState(false);
   const [sending, setSending] = useState(false);
   const [page, setPage] = useState(1);
+  const [resend, setResend] = useState(null); // campaign awaiting "resend to failed" confirmation
+  const [resending, setResending] = useState(false);
+  const [drawerVersion, setDrawerVersion] = useState(0);
   const fileRef = useRef(null);
+  const composeRef = useRef(null);
   const history = useLoad(() => api(`/portal/sms${qs({ page, pageSize: 10 })}`), [page]);
   const { parts, unicode, perPart } = smsParts(message);
 
@@ -115,6 +131,56 @@ const BulkSms = ({ query, navigate }) => {
     }
   };
 
+  const resendFailed = async () => {
+    setResending(true);
+    try {
+      const r = await api(`/portal/sms/${resend.id}/resend`, { method: "POST", body: {} });
+      toast(`Resending to ${r.resent.toLocaleString()} number${r.resent === 1 ? "" : "s"}`);
+      setResend(null);
+      history.reload();
+      setDrawerVersion((v) => v + 1);
+    } catch (e) {
+      toast(e.message, "error");
+    } finally {
+      setResending(false);
+    }
+  };
+
+  // Load a past campaign into Compose so it can be edited and sent as a new campaign
+  const editAndResend = async (c, { failedOnly = false } = {}) => {
+    try {
+      const full = c.messages ? c : (await api(`/portal/sms/${c.id}`)).campaign;
+      const phones = full.messages.filter((m) => !failedOnly || /fail|reject|insufficient|absent/i.test(m.status)).map((m) => `+${m.phone}`);
+      setAudience("custom");
+      setRecipients(phones.join("\n"));
+      setMessage(full.message);
+      setSenderId(full.senderId || "");
+      navigate("/app/sms", { replace: true });
+      toast(`Loaded ${phones.length.toLocaleString()} number${phones.length === 1 ? "" : "s"} into Compose. Edit, then Review & send.`);
+      requestAnimationFrame(() => {
+        composeRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById("sms-msg")?.focus({ preventScroll: true });
+      });
+    } catch (e) {
+      toast(e.message, "error");
+    }
+  };
+
+  const actionsFor = (c, { inDrawer = false } = {}) => {
+    const busy = c.status === "sending";
+    return [
+      !inDrawer && { label: "View details", icon: FaEye, onClick: () => navigate(`/app/sms?id=${c.id}`) },
+      c.failedCount > 0 && {
+        label: `Resend to failed (${c.failedCount.toLocaleString()})`,
+        icon: FaRedoAlt,
+        disabled: busy || history.data?.ready === false,
+        onClick: () => setResend(c),
+      },
+      { label: "Edit & resend", icon: FaEdit, onClick: () => editAndResend(c) },
+      c.failedCount > 0 && { label: "Edit & resend to failed", icon: FaEdit, onClick: () => editAndResend(c, { failedOnly: true }) },
+    ];
+  };
+
   const count = preview?.count || 0;
   const canSend = message.trim() && count > 0 && history.data?.ready !== false;
 
@@ -127,7 +193,7 @@ const BulkSms = ({ query, navigate }) => {
         </Notice>
       )}
 
-      <div className="px-grid-2 px-grid-2--compose">
+      <div className="px-grid-2 px-grid-2--compose" ref={composeRef}>
         <Card title="Compose">
           <div className="ix-form">
             <div className="ix-field">
@@ -208,6 +274,7 @@ const BulkSms = ({ query, navigate }) => {
             { key: "sentCount", label: "Sent / Delivered / Failed", render: (r) => `${r.sentCount} / ${r.deliveredCount} / ${r.failedCount}` },
             { key: "status", label: "Status", render: (r) => <StatusBadge status={r.status} /> },
             { key: "createdAt", label: "Date", render: (r) => (<><div>{dateTime(r.createdAt)}</div><div className="px-muted px-small">{r.createdByName}</div></>) },
+            { key: "actions", label: "", align: "right", width: 56, render: (r) => <ActionMenu label="Campaign actions" items={actionsFor(r)} /> },
           ]}
         />
         <Pager page={page} pageSize={10} total={history.data?.total || 0} onPage={setPage} />
@@ -232,7 +299,29 @@ const BulkSms = ({ query, navigate }) => {
         <p className="px-muted">Messages are sent immediately and can't be recalled. Charges apply per SMS on your Africa's Talking account.</p>
       </Modal>
 
-      <CampaignDrawer id={query.get("id")} onClose={() => navigate("/app/sms", { replace: true })} />
+      <Modal
+        open={Boolean(resend)}
+        onClose={() => setResend(null)}
+        icon={FaRedoAlt}
+        title="Resend to failed numbers?"
+        subtitle={resend ? `Up to ${resend.failedCount.toLocaleString()} recipients · ${smsParts(resend.message).parts} SMS each` : ""}
+        footer={
+          <>
+            <button type="button" className="ix-btn ix-btn--ghost" onClick={() => setResend(null)}>Cancel</button>
+            <button type="button" className="ix-btn ix-btn--primary" onClick={resendFailed} disabled={resending}>
+              {resending ? <span className="ix-spinner" aria-hidden="true" /> : <FaRedoAlt aria-hidden="true" />} Resend
+            </button>
+          </>
+        }
+      >
+        {resend && <blockquote className="px-quote">{resend.message}</blockquote>}
+        <p className="px-muted">
+          The same message goes again, from the same sender ID, only to numbers that failed. Numbers that already received it, or can't receive SMS
+          (invalid or blacklisted), are skipped. To change the text first, use Edit & resend.
+        </p>
+      </Modal>
+
+      <CampaignDrawer id={query.get("id")} onClose={() => navigate("/app/sms", { replace: true })} actionsFor={actionsFor} version={drawerVersion} />
     </>
   );
 };

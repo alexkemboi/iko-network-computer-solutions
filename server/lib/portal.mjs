@@ -271,7 +271,7 @@ export function createPortal({ dataDir, send, readBody, clientIp, rateLimited, n
     return { phones: [...good], invalid: bad };
   };
 
-  const deliverCampaign = async (campaignId, message, senderId) => {
+  const deliverCampaign = async (campaignId, message, senderId, { previousCost = null } = {}) => {
     const queued = await repo.queuedSms(campaignId);
     const costs = [];
     for (let i = 0; i < queued.length; i += 500) {
@@ -294,7 +294,9 @@ export function createPortal({ dataDir, send, readBody, clientIp, rateLimited, n
         for (const m of chunk) await repo.updateSms(m.id, { status: "failed", error: e.message.slice(0, 300) });
       }
     }
-    await repo.setCampaignCost(campaignId, costs.map((c) => c.replace(/^.*Total Cost:\s*/i, "")).join(" + ").slice(0, 40) || null);
+    const newCost = costs.map((c) => c.replace(/^.*Total Cost:\s*/i, "")).join(" + ");
+    // A resend adds to what the campaign already cost
+    await repo.setCampaignCost(campaignId, [previousCost, newCost].filter(Boolean).join(" + ").slice(0, 40) || null);
     await repo.refreshCampaign(campaignId, "sent");
     appendJsonl("sms.jsonl", { event: "campaign_sent", campaignId, recipients: queued.length });
   };
@@ -764,6 +766,18 @@ export function createPortal({ dataDir, send, readBody, clientIp, rateLimited, n
     appendJsonl("sms.jsonl", { event: "campaign_created", id, by: user.Id, recipients: phones.length });
     deliverCampaign(id, message, senderId).catch((e) => console.error("SMS campaign failed:", e.message));
     json(res, 202, { campaign: await repo.getCampaign(id), invalidCount: invalid.length });
+  }, { perm: "sendSms" });
+  route("POST", "/api/portal/sms/:id/resend", async ({ req, res, params, user }) => {
+    requireJson(req);
+    if (!smsReady()) throw httpError(503, "Bulk SMS isn't set up yet: add the Africa's Talking username and API key under Settings → Integrations → SMS.");
+    const c = await repo.getCampaign(Number(params.id));
+    if (!c) throw httpError(404, "Campaign not found.");
+    if (c.status === "sending") throw httpError(409, "This campaign is still sending. Wait for it to finish.");
+    const count = await repo.requeueFailedSms(c.id);
+    if (!count) throw httpError(400, "There are no failed messages to resend.");
+    appendJsonl("sms.jsonl", { event: "campaign_resend", campaignId: c.id, by: user.Id, recipients: count });
+    deliverCampaign(c.id, c.message, c.senderId, { previousCost: c.cost }).catch((e) => console.error("SMS resend failed:", e.message));
+    json(res, 202, { campaign: await repo.getCampaign(c.id), resent: count });
   }, { perm: "sendSms" });
 
   // ---- bulk payments -----------------------------------------------------
