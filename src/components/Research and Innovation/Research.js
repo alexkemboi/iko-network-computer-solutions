@@ -8,21 +8,15 @@ import {
   FaRocket,
   FaCheckCircle,
   FaAtom,
-  FaMicrochip,
-  FaSearch,
-  FaDraftingCompass,
-  FaCubes,
-  FaRobot,
-  FaProjectDiagram,
-  FaDatabase,
-  FaChartPie,
-  FaMapSigns,
-  FaUsers,
-  FaSatellite,
 } from "react-icons/fa";
 import SectionHeader, { useRevealVariants } from "../shared/SectionHeader";
 import Carousel from "../shared/Carousel";
-import CardVisual from "../shared/CardVisual";
+import CardPhoto from "../shared/CardPhoto";
+import technologyResearchImg from "../../images/research/technology-research.webp";
+import productDesignImg from "../../images/research/product-design.webp";
+import aiSystemsImg from "../../images/research/ai-systems.webp";
+import businessIntelligenceImg from "../../images/research/business-intelligence.webp";
+import startupSupportImg from "../../images/research/startup-support.webp";
 import { CardActions, SectionCta } from "../shared/CardActions";
 import { useOrder } from "../../commerce/OrderContext";
 
@@ -30,6 +24,7 @@ export const researchAreas = [
   {
     title: "Technology Research",
     icon: FaFlask,
+    image: technologyResearchImg,
     description:
       "We conduct advanced technology research to help organizations discover modern digital opportunities and solutions.",
     features: [
@@ -44,6 +39,7 @@ export const researchAreas = [
   {
     title: "Innovation & Product Design",
     icon: FaLightbulb,
+    image: productDesignImg,
     description:
       "Transform ideas into scalable digital products through innovation-driven design and strategic planning.",
     features: [
@@ -58,6 +54,7 @@ export const researchAreas = [
   {
     title: "AI & Intelligent Systems",
     icon: FaBrain,
+    image: aiSystemsImg,
     description:
       "Research and development of intelligent systems, automation solutions and AI-powered digital platforms.",
     features: [
@@ -72,6 +69,7 @@ export const researchAreas = [
   {
     title: "Business Intelligence",
     icon: FaChartLine,
+    image: businessIntelligenceImg,
     description:
       "Data-driven research and analytics solutions to support business growth and strategic decision making.",
     features: [
@@ -86,6 +84,7 @@ export const researchAreas = [
   {
     title: "Startup & Innovation Support",
     icon: FaRocket,
+    image: startupSupportImg,
     description:
       "Helping startups and enterprises build innovative digital solutions from concept to scalable deployment.",
     features: [
@@ -97,14 +96,6 @@ export const researchAreas = [
     ],
   },
 ];
-
-const CHIPS = {
-  "Technology Research": [FaMicrochip, FaSearch, FaSatellite],
-  "Innovation & Product Design": [FaDraftingCompass, FaCubes, FaUsers],
-  "AI & Intelligent Systems": [FaRobot, FaProjectDiagram, FaMicrochip],
-  "Business Intelligence": [FaDatabase, FaChartPie, FaSearch],
-  "Startup & Innovation Support": [FaMapSigns, FaUsers, FaCubes],
-};
 
 const ResearchInnovationComponent = () => {
   const { cardVariants } = useRevealVariants(0.1);
@@ -170,21 +161,20 @@ const ResearchInnovationComponent = () => {
             return (
               <motion.article
                 key={area.title}
-                className="ix-card research-card"
+                className="ix-card ix-card--photo research-card"
                 variants={cardVariants}
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true, margin: "-40px" }}
               >
-                <CardVisual
+                <CardPhoto
+                  src={area.image}
                   icon={area.icon}
-                  chips={CHIPS[area.title]}
-                  index={index}
+                  badge={`Area ${String(index + 1).padStart(2, "0")}`}
+                  tag={`${area.features.length} focus areas`}
                 />
 
                 <h3 className="ix-card__title">{area.title}</h3>
-
-                <div className="ix-rule"></div>
 
                 <p className="ix-card__text">{area.description}</p>
 
@@ -256,10 +246,6 @@ const ResearchInnovationComponent = () => {
 
         .research-themes button:hover svg {
           transform: rotate(-12deg) scale(1.15);
-        }
-
-        .research-card .ix-card__title {
-          font-size: 1.2rem;
         }
 
         .research-card .ix-list li {

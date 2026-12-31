@@ -10,30 +10,24 @@ import {
   FaCloudUploadAlt,
   FaCheckCircle,
   FaGraduationCap,
-  FaLayerGroup,
-  FaHtml5,
-  FaGitAlt,
-  FaNodeJs,
-  FaLock,
-  FaShieldAlt,
-  FaPlug,
-  FaSitemap,
-  FaDocker,
-  FaGlobe,
-  FaClipboardCheck,
-  FaBug,
-  FaSyncAlt,
   FaBookReader,
 } from "react-icons/fa";
 import SectionHeader, { useRevealVariants } from "../shared/SectionHeader";
 import Carousel from "../shared/Carousel";
-import CardVisual from "../shared/CardVisual";
+import CardPhoto from "../shared/CardPhoto";
+import webDevelopmentImg from "../../images/training/web-development.webp";
+import fullStackImg from "../../images/training/full-stack.webp";
+import backendApiImg from "../../images/training/backend-api.webp";
+import databaseDesignImg from "../../images/training/database-design.webp";
+import devopsImg from "../../images/training/devops.webp";
+import sdlcImg from "../../images/training/sdlc.webp";
 import { CardActions, SectionCta } from "../shared/CardActions";
 
 export const trainings = [
   {
     title: "Website Development Training",
     icon: FaReact,
+    image: webDevelopmentImg,
     description:
       "Learn modern frontend and full stack web development using industry-standard technologies and real-world projects.",
     features: [
@@ -48,6 +42,7 @@ export const trainings = [
   {
     title: "Full Stack Software Development",
     icon: FaLaptopCode,
+    image: fullStackImg,
     description:
       "Master full stack application development from frontend interfaces to backend APIs and databases.",
     features: [
@@ -62,6 +57,7 @@ export const trainings = [
   {
     title: "Backend & API Engineering",
     icon: FaServer,
+    image: backendApiImg,
     description:
       "Build scalable backend systems, APIs and enterprise-grade server applications using modern development practices.",
     features: [
@@ -76,6 +72,7 @@ export const trainings = [
   {
     title: "Database & System Design",
     icon: FaDatabase,
+    image: databaseDesignImg,
     description:
       "Understand database architecture, system scalability and clean software engineering principles.",
     features: [
@@ -90,6 +87,7 @@ export const trainings = [
   {
     title: "Deployment & DevOps Training",
     icon: FaCloudUploadAlt,
+    image: devopsImg,
     description:
       "Learn how to deploy, manage and maintain modern web applications in production environments.",
     features: [
@@ -104,6 +102,7 @@ export const trainings = [
   {
     title: "Software Development Lifecycle",
     icon: FaCode,
+    image: sdlcImg,
     description:
       "Understand the complete software development lifecycle from planning and design to deployment and maintenance.",
     features: [
@@ -115,16 +114,6 @@ export const trainings = [
     ],
   },
 ];
-
-/* Illustration chips — technologies already named in each programme */
-const CHIPS = {
-  "Website Development Training": [FaHtml5, FaGitAlt, FaGlobe],
-  "Full Stack Software Development": [FaReact, FaNodeJs, FaLock],
-  "Backend & API Engineering": [FaPlug, FaShieldAlt, FaBug],
-  "Database & System Design": [FaSitemap, FaLayerGroup, FaDatabase],
-  "Deployment & DevOps Training": [FaDocker, FaSyncAlt, FaGlobe],
-  "Software Development Lifecycle": [FaClipboardCheck, FaBug, FaSyncAlt],
-};
 
 const TrainingComponent = () => {
   const { cardVariants } = useRevealVariants(0.1);
@@ -166,17 +155,18 @@ const TrainingComponent = () => {
             return (
               <motion.article
                 key={training.title}
-                className="ix-card course-card"
+                className="ix-card ix-card--photo course-card"
                 variants={cardVariants}
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true, margin: "-40px" }}
               >
-                <CardVisual
+                <CardPhoto
+                  src={training.image}
                   icon={training.icon}
-                  chips={CHIPS[training.title]}
                   badge={`Program ${String(index + 1).padStart(2, "0")}`}
                   badgeIcon={FaGraduationCap}
+                  tag="Hands-on"
                 />
 
                 <h3 className="ix-card__title">{training.title}</h3>
@@ -216,7 +206,6 @@ const TrainingComponent = () => {
 
       <style dangerouslySetInnerHTML={{ __html: `
         .course-card .ix-card__title {
-          font-size: 1.2rem;
           min-height: 2.6em;
           margin-bottom: 12px;
         }
