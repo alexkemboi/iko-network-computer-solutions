@@ -12,6 +12,7 @@ import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
+import { issueFormToken } from "../lib/spam-guard.mjs";
 
 // ---- isolated environment (set before the API modules load) -----------------
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ikonex-api-"));
@@ -211,7 +212,8 @@ describe("Integrations API", () => {
     assert.equal(transportOptions.auth.pass, SECRETS.password);
     assert.equal(sentMail.at(-1).to, "ada@example.com");
 
-    await call("POST", "/api/contact", { name: "Visitor", email: "visitor@example.com", message: "Please call me", service: "Training" });
+    const token = issueFormToken(Date.now() - 30_000); // as fetched when the page loaded
+    await call("POST", "/api/contact", { name: "Visitor", email: "visitor@example.com", message: "Please call me", service: "Training", elapsed: 12_000, token });
     await new Promise((r) => setTimeout(r, 100));
     const notice = sentMail.at(-1);
     assert.equal(notice.to, "sales@example.com");

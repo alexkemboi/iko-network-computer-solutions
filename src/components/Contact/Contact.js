@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   FaMapMarkerAlt,
@@ -13,6 +13,7 @@ import {
 import SectionHeader, { EASE } from "../shared/SectionHeader";
 import { useOrder } from "../../commerce/OrderContext";
 import {
+  API_BASE,
   CONTACT_ENDPOINT,
   BUSINESS_EMAIL,
   BUSINESS_PHONE_DISPLAY,
@@ -52,9 +53,27 @@ const Contact = () => {
   const [status, setStatus] = useState("idle"); // idle | sending | sent | mailto | error
   const [errorMsg, setErrorMsg] = useState("");
   const startedAt = useRef(null); // first interaction, for the server's spam check
+  const formToken = useRef(null); // one-time token the server requires before it accepts a message
+
+  const loadToken = () => {
+    if (!CONTACT_ENDPOINT || CONTACT_ENDPOINT !== `${API_BASE}/api/contact`) return;
+    formToken.current = null;
+    fetch(`${CONTACT_ENDPOINT}/token`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.token) formToken.current = d.token;
+      })
+      .catch(() => {});
+  };
+
+  useEffect(loadToken, []);
+
+  const markStarted = () => {
+    if (!startedAt.current) startedAt.current = Date.now();
+  };
 
   const update = (field) => (e) => {
-    if (!startedAt.current) startedAt.current = Date.now();
+    markStarted();
     setForm((f) => ({ ...f, [field]: e.target.value }));
     if (errors[field]) setErrors((er) => ({ ...er, [field]: undefined }));
   };
@@ -66,6 +85,9 @@ const Contact = () => {
       next.email = "Add an email address or phone number so we can reply.";
     else if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
       next.email = "Please enter a valid email address.";
+    const phoneDigits = form.phone.replace(/\D/g, "");
+    if (form.phone.trim() && (phoneDigits.length < 9 || phoneDigits.length > 15 || /^(\d)\1+$/.test(phoneDigits) || /^\d0+$/.test(phoneDigits)))
+      next.phone = "Please enter a valid phone number, e.g. 0712 345 678.";
     if (!form.message.trim()) next.message = "Tell us a little about what you need.";
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -82,7 +104,8 @@ const Contact = () => {
       service: enquiry,
       message: form.message.trim(),
       website: form.website, // honeypot: always empty for people
-      elapsed: startedAt.current ? Date.now() - startedAt.current : undefined,
+      elapsed: startedAt.current ? Date.now() - startedAt.current : 0,
+      token: formToken.current,
     };
     const leadType = /consult/i.test(payload.service) ? "consultation" : /proposal|quotation/i.test(payload.service) ? "proposal" : "enquiry";
 
@@ -109,15 +132,20 @@ const Contact = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (!res.ok) throw new Error(`Request failed (${res.status})`);
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw Object.assign(new Error(`Request failed (${res.status})`), { userMessage: res.status !== 500 && data.error });
+      }
       setStatus("sent");
       trackEvent("generate_lead", { method: "contact_form", lead_type: leadType, service: payload.service || "General enquiry" });
       startedAt.current = null;
+      loadToken();
       setForm(emptyForm);
       setEnquiry("");
     } catch (err) {
       setErrorMsg(
-        "Your message couldn't be sent right now. Please try again, or reach us directly by phone or email."
+        err.userMessage ||
+          "Your message couldn't be sent right now. Please try again, or reach us directly by phone or email."
       );
       setStatus("error");
     }
@@ -210,12 +238,13 @@ const Contact = () => {
                 </button>
               </div>
             ) : (
-              <form className="ix-form" onSubmit={handleSubmit} noValidate>
+              <form className="ix-form" onSubmit={handleSubmit} onFocus={markStarted} noValidate>
                 <div className="ix-form__row">
                   <div className="ix-field">
                     <label htmlFor="contact-name">Full name</label>
                     <input
                       id="contact-name"
+                      name="name"
                       className="ix-input"
                       autoComplete="name"
                       value={form.name}
@@ -234,6 +263,7 @@ const Contact = () => {
                     <label htmlFor="contact-phone">Phone</label>
                     <input
                       id="contact-phone"
+                      name="phone"
                       className="ix-input"
                       type="tel"
                       inputMode="tel"
@@ -241,7 +271,14 @@ const Contact = () => {
                       placeholder="07XX XXX XXX"
                       value={form.phone}
                       onChange={update("phone")}
+                      aria-invalid={Boolean(errors.phone)}
+                      aria-describedby={errors.phone ? "contact-phone-err" : undefined}
                     />
+                    {errors.phone && (
+                      <span className="ix-field__error" id="contact-phone-err">
+                        {errors.phone}
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -249,6 +286,7 @@ const Contact = () => {
                   <label htmlFor="contact-email">Email</label>
                   <input
                     id="contact-email"
+                    name="email"
                     className="ix-input"
                     type="email"
                     autoComplete="email"
@@ -287,13 +325,14 @@ const Contact = () => {
 
                 <div className="contact-hp" aria-hidden="true">
                   <label htmlFor="contact-website">Leave this field empty</label>
-                  <input id="contact-website" tabIndex={-1} autoComplete="off" value={form.website} onChange={update("website")} />
+                  <input id="contact-website" name="extra_info" tabIndex={-1} autoComplete="off" value={form.website} onChange={update("website")} />
                 </div>
 
                 <div className="ix-field">
                   <label htmlFor="contact-message">Message</label>
                   <textarea
                     id="contact-message"
+                    name="message"
                     className="ix-input"
                     rows={5}
                     value={form.message}

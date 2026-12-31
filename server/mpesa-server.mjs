@@ -13,6 +13,7 @@
  *   POST /api/mpesa/stkpush
  *   POST /api/mpesa/callback[/<MPESA_CALLBACK_SECRET>]
  *   GET  /api/mpesa/status/:checkoutRequestId
+ *   GET  /api/contact/token
  *   POST /api/contact
  *   GET  /api/health
  *
@@ -29,6 +30,7 @@ import { fileURLToPath } from "node:url";
 import { createPortal } from "./lib/portal.mjs";
 import { mpesaConfig, mpesaMissing, darajaToken } from "./lib/integrations.mjs";
 import { integrationSettings } from "./lib/integration-settings.mjs";
+import { issueFormToken, checkFormToken, scoreMessage, isRepeat, messageFingerprint } from "./lib/spam-guard.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -119,8 +121,8 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
-const send = (res, status, body) => {
-  res.writeHead(status, { "Content-Type": "application/json", ...corsHeaders });
+const send = (res, status, body, headers = {}) => {
+  res.writeHead(status, { "Content-Type": "application/json", ...corsHeaders, ...headers });
   res.end(status === 204 ? "" : JSON.stringify(body));
 };
 
@@ -499,32 +501,46 @@ const contact = async (req, res) => {
   const b = await readBody(req);
   const name = String(b.name || "").trim().slice(0, 120);
   const message = String(b.message || "").trim().slice(0, 5000);
-  if (!name || !message || (!b.email && !b.phone)) {
+  const email = String(b.email || "").trim().slice(0, 200);
+  const phone = String(b.phone || "").trim().slice(0, 40);
+  const service = String(b.service || "").slice(0, 200);
+  if (!name || !message || (!email && !phone)) {
     return send(res, 400, { error: "Name, message and an email or phone are required." });
   }
-  if (rateLimited(`contact:${clientIp(req)}`, 5, 10 * 60 * 1000)) {
+  const ip = clientIp(req);
+  if (rateLimited(`contact:${ip}`, 5, 10 * 60 * 1000) || rateLimited(`contact-day:${ip}`, 15, 24 * 60 * 60 * 1000)) {
     return send(res, 429, { error: "Too many messages. Please try again later." });
   }
-  // Spam traps: a hidden field people never see, and forms submitted faster than
-  // a person can type. Bots get a normal-looking reply so they don't adapt.
-  const elapsed = Number(b.elapsed);
-  if (String(b.website || "").trim() || (Number.isFinite(elapsed) && elapsed < 2500)) {
+
+  // Bots get a normal-looking reply so they don't adapt; what they sent is kept
+  // in spam.jsonl so a wrongly blocked enquiry can still be found.
+  const quarantine = (reasons) => {
+    appendJsonl("spam.jsonl", { ip, reasons, name, email, phone, service, message });
     return send(res, 200, { ok: true });
+  };
+
+  // Spam traps: a hidden field people never see, and forms submitted faster than
+  // a person can type (or posted by a script that never typed at all).
+  const elapsed = Number(b.elapsed);
+  if (String(b.website || "").trim()) return quarantine(["honeypot filled"]);
+  if (!Number.isFinite(elapsed) || elapsed < 2500) return quarantine(["submitted too fast"]);
+
+  const token = checkFormToken(b.token);
+  if (token === "stale") {
+    return send(res, 400, { error: "This form has expired. Please refresh the page and send your message again." });
   }
-  appendJsonl("messages.jsonl", {
-    name,
-    email: String(b.email || "").slice(0, 200),
-    phone: String(b.phone || "").slice(0, 40),
-    service: String(b.service || "").slice(0, 200),
-    message,
-  });
-  await portal.hooks.contact({
-    name,
-    email: String(b.email || "").slice(0, 200),
-    phone: String(b.phone || "").slice(0, 40),
-    service: String(b.service || "").slice(0, 200),
-    message,
-  });
+  if (token !== "ok") return quarantine([`form token ${token}`]);
+
+  const verdict = scoreMessage({ name, email, phone, message });
+  if (verdict.spam) return quarantine(verdict.reasons);
+
+  const day = 24 * 60 * 60 * 1000;
+  if (isRepeat(`msg:${messageFingerprint(message)}`, day)) return quarantine(["duplicate message"]);
+  if (email && rateLimited(`contact-email:${email.toLowerCase()}`, 3, day)) return quarantine(["sender over daily limit"]);
+
+  const m = { name, email, phone, service, message };
+  appendJsonl("messages.jsonl", m);
+  await portal.hooks.contact(m);
   send(res, 200, { ok: true });
 };
 
@@ -569,6 +585,9 @@ export const handleRequest = async (req, res) => {
     const st = p.match(/^\/api\/mpesa\/status\/([^/]+)$/);
     if (req.method === "GET" && st) return await status(req, res, decodeURIComponent(st[1]));
 
+    if (req.method === "GET" && p === "/api/contact/token") {
+      return send(res, 200, { token: issueFormToken() }, { "Cache-Control": "no-store" });
+    }
     if (req.method === "POST" && p === "/api/contact") return await contact(req, res);
 
     send(res, 404, { error: "Not found" });
